@@ -13,7 +13,33 @@
 window.config = {
   name: 'config/dev.js',
   routerBasename: null,
-  // whiteLabeling: {},
+  whiteLabeling: {
+    createLogoComponentFn: function (React) {
+      const baseUrl = (window.PUBLIC_URL || '/').replace(/\/$/, '');
+      return React.createElement(
+        'div',
+        {
+          className: 'flex items-center gap-2.5',
+        },
+        [
+          React.createElement('img', {
+            key: 'logo',
+            src: `${baseUrl}/logo-app/rsi-surabaya-logo.png`,
+            alt: 'Logo RSI Surabaya',
+            className: 'h-8 w-8 rounded bg-white/95 p-0.5 object-contain',
+          }),
+          React.createElement(
+            'span',
+            {
+              key: 'text',
+              className: 'text-foreground text-base font-bold tracking-wide whitespace-nowrap',
+            },
+            'RSI SURABAYA'
+          ),
+        ]
+      );
+    },
+  },
   extensions: [],
   modes: [],
   customizationService: {
@@ -225,21 +251,25 @@ window.config = {
       namespace: '@ohif/extension-default.dataSourcesModule.dicomweb',
       sourceName: 'orthanc',
       configuration: {
-        friendlyName: 'local Orthanc DICOMWeb Server',
-        name: 'DCM4CHEE',
-        wadoUriRoot: 'http://localhost/pacs/dicom-web',
-        qidoRoot: 'http://localhost/pacs/dicom-web',
-        wadoRoot: 'http://localhost/pacs/dicom-web',
+        friendlyName: 'Orthanc DICOMweb Server',
+        name: 'orthanc',
+        wadoUriRoot: '/dicom-web',
+        qidoRoot: '/dicom-web',
+        wadoRoot: '/dicom-web',
         supportsReject: true,
         dicomUploadEnabled: true,
         imageRendering: 'wadors',
         thumbnailRendering: 'wadors',
+        thumbnailRequestStrategy: 'fetch',
         enableStudyLazyLoad: true,
         supportsFuzzyMatching: true,
         supportsWildcard: true,
         omitQuotationForMultipartRequest: true,
+        singlepart: 'bulkdata,video,pdf',
         bulkDataURI: {
           enabled: true,
+          relativeResolution: 'studies',
+          transform: url => url.replace('http://localhost', ''),
         },
       },
     },
