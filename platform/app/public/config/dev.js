@@ -13,13 +13,49 @@
 window.config = {
   name: 'config/dev.js',
   routerBasename: null,
-  // whiteLabeling: {},
+  whiteLabeling: {
+    createLogoComponentFn: function (React) {
+      const baseUrl = (window.PUBLIC_URL || '/').replace(/\/$/, '');
+      return React.createElement(
+        'div',
+        {
+          className: 'flex items-center gap-2',
+        },
+        [
+          React.createElement('img', {
+            key: 'logo',
+            src: `${baseUrl}/logo-app/vismed-logo.png`,
+            alt: 'Vismed Logo',
+            className: 'h-8 w-auto object-contain',
+          }),
+          React.createElement(
+            'span',
+            {
+              key: 'text',
+              className: 'text-foreground text-lg font-bold tracking-wide',
+            },
+            'VISMED'
+          ),
+        ]
+      );
+    },
+  },
   extensions: [],
   modes: [],
   customizationService: {
     // A `?customization=gpu/<preset>` URL module applies after this block, so it wins.
     bootstrap: { 'cornerstone.gpuSettingsPreset': 'medium' },
-    global: ['@ohif/extension-default.customizationModule.theme'],
+    global: [
+      '@ohif/extension-default.customizationModule.theme',
+      '@ohif/extension-default.customizationModule.vismedAIChat',
+    ],
+    mode: {
+      '*': {
+        rightPanels: {
+          $unshift: ['@ohif/extension-default.panelModule.vismedAIChat'],
+        },
+      },
+    },
   },
 
   // URL-driven customizations (?customization=). The `default` prefix (no
@@ -225,21 +261,25 @@ window.config = {
       namespace: '@ohif/extension-default.dataSourcesModule.dicomweb',
       sourceName: 'orthanc',
       configuration: {
-        friendlyName: 'local Orthanc DICOMWeb Server',
-        name: 'DCM4CHEE',
-        wadoUriRoot: 'http://localhost/pacs/dicom-web',
-        qidoRoot: 'http://localhost/pacs/dicom-web',
-        wadoRoot: 'http://localhost/pacs/dicom-web',
+        friendlyName: 'Orthanc DICOMweb Server',
+        name: 'orthanc',
+        wadoUriRoot: '/dicom-web',
+        qidoRoot: '/dicom-web',
+        wadoRoot: '/dicom-web',
         supportsReject: true,
         dicomUploadEnabled: true,
         imageRendering: 'wadors',
         thumbnailRendering: 'wadors',
+        thumbnailRequestStrategy: 'fetch',
         enableStudyLazyLoad: true,
         supportsFuzzyMatching: true,
         supportsWildcard: true,
         omitQuotationForMultipartRequest: true,
+        singlepart: 'bulkdata,video,pdf',
         bulkDataURI: {
           enabled: true,
+          relativeResolution: 'studies',
+          transform: url => url.replace('http://localhost', ''),
         },
       },
     },

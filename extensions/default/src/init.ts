@@ -2,7 +2,8 @@ import { DicomMetadataStore, classes } from '@ohif/core';
 import { calculateSUVScalingFactors } from '@cornerstonejs/calculate-suv';
 import { ActiveThemeProvider } from '@ohif/ui-next';
 
-import getPTImageIdInstanceMetadata from './getPTImageIdInstanceMetadata';
+import { addIcon } from './utils';
+import { VismedAIChatTabIcon } from './Panels/VismedAIChat';
 import { registerHangingProtocolAttributes } from './hangingprotocols';
 import { HotkeysManager } from '@ohif/core';
 
@@ -20,15 +21,21 @@ export default function init({
   serviceProvidersManager,
   appConfig,
 }: withAppTypes): void {
-  const hasThemeModule =
-    Array.isArray(appConfig.customizationService) &&
-    appConfig.customizationService.some(
-      ref => typeof ref === 'string' && ref.includes('customizationModule.theme')
-    );
+  const cs = appConfig.customizationService;
+  const globalRefs = Array.isArray(cs)
+    ? cs
+    : Array.isArray(cs?.global)
+      ? cs.global
+      : [];
+  const hasThemeModule = globalRefs.some(
+    ref => typeof ref === 'string' && ref.includes('customizationModule.theme')
+  );
 
   if (hasThemeModule) {
     serviceProvidersManager.registerProvider('activeTheme', ActiveThemeProvider);
   }
+
+  addIcon('tab-ai-chat', VismedAIChatTabIcon);
   const { toolbarService, cineService, viewportGridService } = servicesManager.services;
 
   toolbarService.registerEventForToolbarUpdate(cineService, [

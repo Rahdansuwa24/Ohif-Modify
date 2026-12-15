@@ -33,6 +33,25 @@ function ViewerLayout({
   const { panelService, hangingProtocolService, customizationService } = servicesManager.services;
   const [showLoadingIndicator, setShowLoadingIndicator] = useState(appConfig.showLoadingIndicator);
 
+  const rightPanelDefaults = customizationService.getCustomization(
+    'vismed.rightPanelDefaults'
+  ) as
+    | {
+        defaultOpen?: boolean;
+        initialExpandedWidth?: number;
+        minimumExpandedWidth?: number;
+      }
+    | undefined;
+
+  const effectiveRightPanelClosed =
+    rightPanelDefaults?.defaultOpen !== undefined
+      ? !rightPanelDefaults.defaultOpen
+      : rightPanelClosed;
+  const effectiveRightPanelInitialWidth =
+    rightPanelInitialExpandedWidth ?? rightPanelDefaults?.initialExpandedWidth;
+  const effectiveRightPanelMinimumWidth =
+    rightPanelMinimumExpandedWidth ?? rightPanelDefaults?.minimumExpandedWidth;
+
   const hasPanels = useCallback(
     (side): boolean => !!panelService.getPanels(side).length,
     [panelService]
@@ -41,7 +60,7 @@ function ViewerLayout({
   const [hasRightPanels, setHasRightPanels] = useState(hasPanels('right'));
   const [hasLeftPanels, setHasLeftPanels] = useState(hasPanels('left'));
   const [leftPanelClosedState, setLeftPanelClosed] = useState(leftPanelClosed);
-  const [rightPanelClosedState, setRightPanelClosed] = useState(rightPanelClosed);
+  const [rightPanelClosedState, setRightPanelClosed] = useState(effectiveRightPanelClosed);
 
   const [
     leftPanelProps,
@@ -54,14 +73,14 @@ function ViewerLayout({
   ] = useResizablePanels(
     leftPanelClosed,
     setLeftPanelClosed,
-    rightPanelClosed,
+    effectiveRightPanelClosed,
     setRightPanelClosed,
     hasLeftPanels,
     hasRightPanels,
     leftPanelInitialExpandedWidth,
-    rightPanelInitialExpandedWidth,
+    effectiveRightPanelInitialWidth,
     leftPanelMinimumExpandedWidth,
-    rightPanelMinimumExpandedWidth
+    effectiveRightPanelMinimumWidth
   );
 
   const handleMouseEnter = () => {

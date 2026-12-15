@@ -59,6 +59,16 @@ export default function getCustomizationModule({ servicesManager, extensionManag
       value: appearanceModalCustomization,
     },
     {
+      name: 'vismedAIChat',
+      value: {
+        'vismed.rightPanelDefaults': {
+          defaultOpen: true,
+          initialExpandedWidth: 340,
+          minimumExpandedWidth: 280,
+        },
+      },
+    },
+    {
       name: 'datasources',
       value: datasourcesCustomization,
     },

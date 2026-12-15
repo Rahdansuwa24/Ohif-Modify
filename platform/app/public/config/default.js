@@ -18,11 +18,49 @@
 // config/netlify.js (the public demo deploy).
 window.config = {
   name: 'config/default.js',
-  routerBasename: null,
-  // whiteLabeling: {},
+  routerBasename: '/ohif/',
+  whiteLabeling: {
+    createLogoComponentFn: function (React) {
+      const baseUrl = (window.PUBLIC_URL || '/').replace(/\/$/, '');
+      return React.createElement(
+        'div',
+        {
+          className: 'flex items-center gap-2',
+        },
+        [
+          React.createElement('img', {
+            key: 'logo',
+            src: `${baseUrl}/logo-app/vismed-logo.png`,
+            alt: 'Vismed Logo',
+            className: 'h-8 w-auto object-contain',
+          }),
+          React.createElement(
+            'span',
+            {
+              key: 'text',
+              className: 'text-foreground text-lg font-bold tracking-wide',
+            },
+            'VISMED'
+          ),
+        ]
+      );
+    },
+  },
   extensions: [],
   modes: [],
-  customizationService: {},
+  customizationService: {
+    global: [
+      '@ohif/extension-default.customizationModule.theme',
+      '@ohif/extension-default.customizationModule.vismedAIChat',
+    ],
+    mode: {
+      '*': {
+        rightPanels: {
+          $unshift: ['@ohif/extension-default.panelModule.vismedAIChat'],
+        },
+      },
+    },
+  },
 
   // --- URL-driven customizations (?customization=) ----------------------------
   // OFF by default. To allow loading customization data files from the URL, set
@@ -77,8 +115,34 @@ window.config = {
   // `dangerouslyUseDynamicConfig` (load configuration from a `configUrl` query
   // parameter) is intentionally left OFF in the secure default build. See
   // config/dev.js for the documented shape.
-  defaultDataSourceName: 'ohif',
+  defaultDataSourceName: 'orthanc',
   dataSources: [
+    {
+      namespace: '@ohif/extension-default.dataSourcesModule.dicomweb',
+      sourceName: 'orthanc',
+      configuration: {
+        friendlyName: 'Orthanc DICOMweb Server',
+        name: 'orthanc',
+        wadoUriRoot: '/dicom-web',
+        qidoRoot: '/dicom-web',
+        wadoRoot: '/dicom-web',
+        supportsReject: true,
+        dicomUploadEnabled: true,
+        imageRendering: 'wadors',
+        thumbnailRendering: 'wadors',
+        thumbnailRequestStrategy: 'fetch',
+        enableStudyLazyLoad: true,
+        supportsFuzzyMatching: true,
+        supportsWildcard: true,
+        omitQuotationForMultipartRequest: true,
+        singlepart: 'bulkdata,video,pdf',
+        bulkDataURI: {
+          enabled: true,
+          relativeResolution: 'studies',
+          transform: url => url.replace('http://localhost', ''),
+        },
+      },
+    },
     {
       // Read-only public demo server. Replace with your own DICOMweb server.
       namespace: '@ohif/extension-default.dataSourcesModule.dicomweb',

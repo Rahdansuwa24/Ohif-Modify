@@ -1,5 +1,6 @@
 import React from 'react';
 import { WrappedPanelStudyBrowser } from './Panels';
+import { VismedAIChatPanel } from './Panels/VismedAIChat';
 import i18n from 'i18next';
 
 // TODO:
@@ -22,6 +23,13 @@ function getPanelModule({ commandsManager, extensionManager, servicesManager }) 
           servicesManager={servicesManager}
         />
       ),
+    },
+    {
+      name: 'vismedAIChat',
+      iconName: 'tab-ai-chat',
+      iconLabel: 'AI Chat',
+      label: 'Vismed AI',
+      component: () => <VismedAIChatPanel />,
     },
   ];
 }
