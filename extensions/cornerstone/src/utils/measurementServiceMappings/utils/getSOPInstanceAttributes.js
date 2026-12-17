@@ -40,7 +40,7 @@ function getDisplaySet({ metadata, displaySetService }) {
  */
 export default function getSOPInstanceAttributes(imageId, displaySetService, annotation) {
   if (imageId) {
-    return _getUIDFromImageID(imageId);
+    return _getUIDFromImageID(imageId, displaySetService, annotation?.metadata);
   }
 
   const { metadata } = annotation;
@@ -54,8 +54,32 @@ export default function getSOPInstanceAttributes(imageId, displaySetService, ann
   };
 }
 
-function _getUIDFromImageID(imageId) {
+function _getUIDFromImageID(imageId, displaySetService, metadata = {}) {
   const instance = cornerstone.metaData.get('instance', imageId);
+
+  if (!instance) {
+    // Rendered video URLs can identify a DICOM instance without a Cornerstone metadata entry.
+    const rendered = imageId.match(
+      /\/studies\/([^/]+)\/series\/([^/]+)\/instances\/([^/]+)\/rendered(?:[/?#]|$)/
+    );
+    const [, studyUID, seriesUID, sopUID] = rendered || [];
+    const SOPInstanceUID = metadata.SOPInstanceUID ?? sopUID;
+    const SeriesInstanceUID = metadata.SeriesInstanceUID ?? seriesUID;
+    const displaySet =
+      (metadata.displaySetInstanceUID &&
+        displaySetService?.getDisplaySetByUID(metadata.displaySetInstanceUID)) ||
+      (SOPInstanceUID &&
+        displaySetService?.getDisplaySetForSOPInstanceUID(SOPInstanceUID, SeriesInstanceUID)) ||
+      displaySetService?.getDisplaySetsBy(ds => ds.videoUrl === imageId)[0];
+
+    return {
+      SOPInstanceUID:
+        SOPInstanceUID ?? displaySet?.SOPInstanceUID ?? displaySet?.instance?.SOPInstanceUID,
+      SeriesInstanceUID: SeriesInstanceUID ?? displaySet?.SeriesInstanceUID,
+      StudyInstanceUID: metadata.StudyInstanceUID ?? studyUID ?? displaySet?.StudyInstanceUID,
+      frameNumber: metadata.frameNumber || 1,
+    };
+  }
 
   return {
     SOPInstanceUID: instance.SOPInstanceUID,
