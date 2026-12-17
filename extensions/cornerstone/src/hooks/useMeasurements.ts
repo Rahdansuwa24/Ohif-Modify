@@ -4,12 +4,19 @@ import { useSystem } from '@ohif/core';
 import i18n from '@ohif/i18n';
 
 function mapMeasurementToDisplay(measurement, displaySetService) {
-  const { referenceSeriesUID } = measurement;
+  const { referenceSeriesUID, displaySetInstanceUID } = measurement;
+  if (!referenceSeriesUID) {
+    return null;
+  }
 
   const displaySets = displaySetService.getDisplaySetsForSeries(referenceSeriesUID);
-
-  if (!displaySets[0]?.instances) {
-    throw new Error('The tracked measurements panel should only be tracking "stack" displaySets.');
+  const hasInstances = displaySets.some(
+    ds =>
+      (!displaySetInstanceUID || ds.displaySetInstanceUID === displaySetInstanceUID) &&
+      ds.instances?.length
+  );
+  if (!hasInstances) {
+    return null;
   }
 
   const { findingSites, finding, label: baseLabel, displayText: baseDisplayText } = measurement;
@@ -67,9 +74,9 @@ export function useMeasurements({ measurementFilter } = { measurementFilter: () 
   useEffect(() => {
     const updateDisplayMeasurements = () => {
       const measurements = measurementService.getMeasurements(measurementFilter);
-      const mappedMeasurements = measurements.map(m =>
-        mapMeasurementToDisplay(m, displaySetService)
-      );
+      const mappedMeasurements = measurements
+        .map(m => mapMeasurementToDisplay(m, displaySetService))
+        .filter(m => m !== null);
       setDisplayMeasurements(prevMeasurements => {
         if (JSON.stringify(prevMeasurements) !== JSON.stringify(mappedMeasurements)) {
           return mappedMeasurements;
