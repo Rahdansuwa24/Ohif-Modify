@@ -108,7 +108,6 @@ const getVideoFields = (instance, dataSource) => {
 
 const _getDisplaySetsFromSeries = (instances, servicesManager, extensionManager) => {
   const dataSource = extensionManager.getActiveDataSource()[0];
-  console.warn('dataSource=', dataSource);
   return instances.filter(isSupportedVideo).map(instance => {
     const { SeriesInstanceUID, StudyInstanceUID } = instance;
     return {

@@ -2,6 +2,7 @@ import { DicomMetadataStore, classes } from '@ohif/core';
 import { calculateSUVScalingFactors } from '@cornerstonejs/calculate-suv';
 import { ActiveThemeProvider } from '@ohif/ui-next';
 
+import getPTImageIdInstanceMetadata from './getPTImageIdInstanceMetadata';
 import { addIcon } from './utils';
 import { VismedAIChatTabIcon } from './Panels/VismedAIChat';
 import { registerHangingProtocolAttributes } from './hangingprotocols';

@@ -250,10 +250,13 @@ function modeFactory({ modeConfiguration }) {
               if (usAnnotation) {
                 const viewport =
                   cornerstoneViewportService.getCornerstoneViewport(activeViewportId);
-                const percentage = usAnnotation.calculateBLinePleuraPercentage(viewport);
-                if (percentage !== undefined) {
-                  return `B-Line/Pleura : ${percentage.toFixed(2)} %`;
-                } else {
+                try {
+                  const percentage = usAnnotation.calculateBLinePleuraPercentage(viewport);
+                  if (percentage !== undefined) {
+                    return `B-Line/Pleura : ${percentage.toFixed(2)} %`;
+                  }
+                } catch {
+                  // Linear ultrasound images may have no fan apex.
                   return 'B-Line/Pleura : N/A';
                 }
               }
