@@ -63,8 +63,8 @@ const InvestigationalUseDialog = ({
   }
 
   return (
-    <div className="fixed bottom-2 z-50 flex h-[86px] w-full justify-center">
-      <div className="bg-popover border-muted flex w-[90%] items-center justify-between rounded-lg border-2 pl-[22px] pr-[22px] pt-[10px] pb-[10px] shadow-lg">
+    <div className="pointer-events-none fixed bottom-2 z-50 flex h-[86px] w-full justify-center">
+      <div className="bg-popover border-muted pointer-events-auto flex w-[90%] max-w-2xl items-center justify-between rounded-lg border-2 pl-[22px] pr-[22px] pt-[10px] pb-[10px] shadow-lg">
         <div className="flex items-center gap-4">
           <Icons.InvestigationalUse className="h-18 w-18" />
           <div className="flex flex-col">
