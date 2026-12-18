@@ -1,25 +1,15 @@
 import React, { useState } from 'react';
-import { DicomContextSummary } from './types';
+import type { DicomContextSummary } from './types';
 
 interface DicomContextCardProps {
-  intro?: string;
   context: DicomContextSummary;
 }
 
-export function DicomContextCard({ intro, context }: DicomContextCardProps) {
+export function DicomContextCard({ context }: DicomContextCardProps) {
   const [showTechnical, setShowTechnical] = useState(false);
 
   return (
     <div className="mr-auto w-full max-w-[96%] space-y-2.5 rounded-2xl rounded-bl-sm border border-border bg-card p-3.5 text-xs text-foreground">
-      <div className="flex items-start justify-between gap-2">
-        <p className="text-[13px] leading-snug text-foreground">
-          {intro ?? "Here's a quick rundown of the current DICOM series:"}
-        </p>
-        <span className="shrink-0 rounded bg-secondary px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-          Dummy
-        </span>
-      </div>
-
       <div className="space-y-1">
         <h3 className="text-xs font-semibold text-foreground">Patient Information</h3>
         <ul className="space-y-0.5 pl-3 text-[12px] text-muted-foreground">
@@ -39,7 +29,8 @@ export function DicomContextCard({ intro, context }: DicomContextCardProps) {
         <h3 className="text-xs font-semibold text-foreground">Study Information</h3>
         <ul className="space-y-0.5 pl-3 text-[12px] text-muted-foreground">
           <li className="list-disc">
-            <span className="text-foreground/90">Study Description:</span> {context.study.description}
+            <span className="text-foreground/90">Study Description:</span>{' '}
+            {context.study.description}
           </li>
           <li className="list-disc">
             <span className="text-foreground/90">Study Date:</span> {context.study.date}
@@ -58,13 +49,13 @@ export function DicomContextCard({ intro, context }: DicomContextCardProps) {
             {context.seriesDescription}
           </li>
           <li className="list-disc">
-            <span className="text-foreground/90">Series Number:</span> {context.seriesNumber} (
-            {context.instanceCount} images)
+            <span className="text-foreground/90">Series Number:</span> {context.seriesNumber}
           </li>
           {showTechnical && (
             <>
               <li className="list-disc">
-                <span className="text-foreground/90">Slice Thickness:</span> {context.sliceThickness}
+                <span className="text-foreground/90">Slice Thickness:</span>{' '}
+                {context.sliceThickness}
               </li>
               <li className="list-disc">
                 <span className="text-foreground/90">Resolution:</span> {context.resolution}

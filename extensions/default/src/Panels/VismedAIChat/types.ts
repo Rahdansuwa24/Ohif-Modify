@@ -1,4 +1,6 @@
-export type ProcessStepStatus = 'completed' | 'in_progress' | 'pending';
+import type { ServicesManager } from '@ohif/core';
+
+export type ProcessStepStatus = 'completed' | 'in_progress' | 'failed' | 'waiting';
 
 export interface ProcessStep {
   id: string;
@@ -6,13 +8,13 @@ export interface ProcessStep {
   status: ProcessStepStatus;
 }
 
-export interface PatientDummyInfo {
+export interface PatientContextInfo {
   name: string;
   id: string;
   sexAge: string;
 }
 
-export interface StudyDummyInfo {
+export interface StudyContextInfo {
   description: string;
   date: string;
   accession: string;
@@ -20,16 +22,17 @@ export interface StudyDummyInfo {
 }
 
 export interface DicomContextSummary {
-  id: string;
+  StudyInstanceUID: string;
+  SeriesInstanceUID: string;
   seriesLabel: string;
   seriesDescription: string;
   modality: string;
   seriesNumber: string;
-  instanceCount: number;
+  instanceCount: number | null;
   sliceThickness: string;
   resolution: string;
-  patient: PatientDummyInfo;
-  study: StudyDummyInfo;
+  patient: PatientContextInfo;
+  study: StudyContextInfo;
 }
 
 export interface ChatMessage {
@@ -38,9 +41,6 @@ export interface ChatMessage {
   content?: string;
   timestamp: string;
   processSteps?: ProcessStep[];
-  dicomSummary?: DicomContextSummary;
-  summaryIntro?: string;
-  isPreviewReply?: boolean;
 }
 
 export interface AIModelOption {
@@ -57,12 +57,9 @@ export interface QuickPromptOption {
 }
 
 export interface VismedAIChatPanelProps {
+  servicesManager?: ServicesManager;
   initialContext?: DicomContextSummary;
   initialMessages?: ChatMessage[];
   models?: AIModelOption[];
-  onSendMessage?: (
-    message: string,
-    modelId: string,
-    context: DicomContextSummary
-  ) => void;
+  onSendMessage?: (message: string, modelId: string, context: DicomContextSummary) => void;
 }

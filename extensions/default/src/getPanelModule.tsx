@@ -29,7 +29,7 @@ function getPanelModule({ commandsManager, extensionManager, servicesManager }) 
       iconName: 'tab-ai-chat',
       iconLabel: 'AI Chat',
       label: 'Vismed AI',
-      component: () => <VismedAIChatPanel />,
+      component: () => <VismedAIChatPanel servicesManager={servicesManager} />,
     },
   ];
 }

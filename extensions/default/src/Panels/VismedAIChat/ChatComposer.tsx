@@ -1,18 +1,15 @@
 import React, { useState } from 'react';
-import {
-  ChevronDownIcon,
-  ModelDiamondIcon,
-  PlusIcon,
-  SendArrowIcon,
-} from './icons';
-import { AIModelOption, QuickPromptOption } from './types';
+import { ChevronDownIcon, ModelDiamondIcon, PlusIcon, SendArrowIcon } from './icons';
+import type { AIModelOption, QuickPromptOption } from './types';
 
 interface ChatComposerProps {
   models: AIModelOption[];
   selectedModelId: string;
   quickPrompts: QuickPromptOption[];
   onSelectModel: (modelId: string) => void;
-  onSend: (text: string) => void;
+  onSend: (text: string) => boolean;
+  hasContext: boolean;
+  isLoading: boolean;
 }
 
 export function ChatComposer({
@@ -21,47 +18,50 @@ export function ChatComposer({
   quickPrompts,
   onSelectModel,
   onSend,
+  hasContext,
+  isLoading,
 }: ChatComposerProps) {
   const [draft, setDraft] = useState('');
   const [isModelMenuOpen, setIsModelMenuOpen] = useState(false);
   const [isPromptMenuOpen, setIsPromptMenuOpen] = useState(false);
 
   const selectedModel = models.find(item => item.id === selectedModelId) ?? models[0];
-  const canSend = draft.trim().length > 0;
+  const isDisabled = !hasContext || isLoading;
+  const canSend = !isDisabled && draft.trim().length > 0;
 
   const submitDraft = () => {
     const trimmed = draft.trim();
-    if (!trimmed) {
+    if (!canSend || !onSend(trimmed)) {
       return;
     }
-    onSend(trimmed);
     setDraft('');
     setIsPromptMenuOpen(false);
     setIsModelMenuOpen(false);
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === 'Enter' && !event.shiftKey) {
+    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
       submitDraft();
     }
   };
 
   const handlePickPrompt = (promptText: string) => {
-    onSend(promptText);
-    setIsPromptMenuOpen(false);
+    if (!isDisabled && onSend(promptText)) {
+      setIsPromptMenuOpen(false);
+    }
   };
 
   return (
     <div className="relative shrink-0 border-t border-border bg-background px-3 py-2.5">
-      {isPromptMenuOpen && (
+      {isPromptMenuOpen && !isDisabled && (
         <div
           role="menu"
           aria-label="Sample prompts"
           className="absolute bottom-full left-3 right-3 z-20 mb-2 rounded-xl border border-border bg-popover p-1.5 shadow-lg"
         >
           <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Sample Prompts (UI Only)
+            Suggested prompts
           </div>
           {quickPrompts.map(item => (
             <button
@@ -78,14 +78,14 @@ export function ChatComposer({
         </div>
       )}
 
-      {isModelMenuOpen && (
+      {isModelMenuOpen && !isDisabled && (
         <div
           role="menu"
-          aria-label="AI model placeholder selector"
+          aria-label="AI models"
           className="absolute bottom-full left-3 right-3 z-20 mb-2 rounded-xl border border-border bg-popover p-1.5 shadow-lg"
         >
           <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            AI Model Placeholder
+            AI models
           </div>
           {models.map(model => {
             const isSelected = model.id === selectedModel?.id;
@@ -124,7 +124,8 @@ export function ChatComposer({
           onChange={e => setDraft(e.target.value)}
           onKeyDown={handleKeyDown}
           rows={2}
-          placeholder="Enter message"
+          disabled={!hasContext}
+          placeholder={hasContext ? 'Enter message' : 'Open a DICOM series to chat'}
           aria-label="Chat message input"
           className="w-full resize-none bg-transparent px-3 pt-2.5 text-[13px] text-foreground placeholder:text-muted-foreground focus:outline-none"
         />
@@ -133,6 +134,7 @@ export function ChatComposer({
           <div className="flex min-w-0 items-center gap-1">
             <button
               type="button"
+              disabled={isDisabled}
               onClick={() => {
                 setIsPromptMenuOpen(prev => !prev);
                 setIsModelMenuOpen(false);
@@ -148,14 +150,22 @@ export function ChatComposer({
               <PlusIcon />
             </button>
 
-            {selectedModel && (
+            {selectedModel && models.length === 1 && (
+              <span className="flex min-w-0 items-center gap-1.5 px-2 py-1 text-[11px] text-muted-foreground">
+                <ModelDiamondIcon className="h-3 w-3 shrink-0 text-primary" />
+                <span className="truncate">{selectedModel.label}</span>
+              </span>
+            )}
+
+            {selectedModel && models.length > 1 && (
               <button
                 type="button"
+                disabled={isDisabled}
                 onClick={() => {
                   setIsModelMenuOpen(prev => !prev);
                   setIsPromptMenuOpen(false);
                 }}
-                aria-label="Select AI model placeholder"
+                aria-label="Select AI model"
                 className="flex min-w-0 items-center gap-1.5 rounded-md px-2 py-1 text-[11px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
               >
                 <ModelDiamondIcon className="h-3 w-3 shrink-0 text-primary" />
@@ -171,8 +181,8 @@ export function ChatComposer({
             type="button"
             disabled={!canSend}
             onClick={submitDraft}
-            aria-label="Send message"
-            title="Send message"
+            aria-label={isLoading ? 'Processing message' : 'Send message'}
+            title={isLoading ? 'Processing message' : 'Send message'}
             className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring ${
               canSend
                 ? 'bg-primary text-primary-foreground hover:bg-primary/90'
