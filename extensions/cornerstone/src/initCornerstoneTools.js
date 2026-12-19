@@ -56,6 +56,57 @@ import CalibrationLineTool from './tools/CalibrationLineTool';
 import WindowLevelTool from './tools/WindowLevelTool';
 import ImageOverlayViewerTool from './tools/ImageOverlayViewerTool';
 
+const FAN_GEOMETRY_ERROR_MARKER = 'Fan edges appear parallel';
+const ULTRASOUND_FAN_GUARD_FLAG = Symbol('vismedUltrasoundFanGeometryGuard');
+
+function isFanGeometryError(error) {
+  return (
+    error instanceof Error &&
+    typeof error.message === 'string' &&
+    error.message.includes(FAN_GEOMETRY_ERROR_MARKER)
+  );
+}
+
+function patchUltrasoundPleuraBLineTool() {
+  const proto = UltrasoundPleuraBLineTool?.prototype;
+  if (!proto || proto[ULTRASOUND_FAN_GUARD_FLAG]) {
+    return;
+  }
+
+  if (typeof proto.renderAnnotation === 'function') {
+    const originalRenderAnnotation = proto.renderAnnotation;
+    proto.renderAnnotation = function guardedRenderAnnotation(...args) {
+      try {
+        return originalRenderAnnotation.apply(this, args);
+      } catch (error) {
+        if (isFanGeometryError(error)) {
+          return false;
+        }
+        throw error;
+      }
+    };
+  }
+
+  if (typeof proto.calculateBLinePleuraPercentage === 'function') {
+    const originalCalculate = proto.calculateBLinePleuraPercentage;
+    proto.calculateBLinePleuraPercentage = function guardedCalculateBLinePleuraPercentage(...args) {
+      try {
+        return originalCalculate.apply(this, args);
+      } catch (error) {
+        if (isFanGeometryError(error)) {
+          return undefined;
+        }
+        throw error;
+      }
+    };
+  }
+
+  Object.defineProperty(proto, ULTRASOUND_FAN_GUARD_FLAG, {
+    value: true,
+    enumerable: false,
+  });
+}
+
 export default function initCornerstoneTools(configuration = {}) {
   CrosshairsTool.isAnnotation = false;
   LabelmapSlicePropagationTool.isAnnotation = false;
@@ -106,6 +157,7 @@ export default function initCornerstoneTools(configuration = {}) {
   addTool(ImageOverlayViewerTool);
   addTool(AdvancedMagnifyTool);
   addTool(UltrasoundDirectionalTool);
+  patchUltrasoundPleuraBLineTool();
   addTool(UltrasoundPleuraBLineTool);
   addTool(PlanarFreehandROITool);
   addTool(SplineROITool);
