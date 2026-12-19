@@ -136,6 +136,39 @@ interface ErrorBoundaryProps {
   showErrorDetails?: ShowErrorDetails;
 }
 
+async function copyTextToClipboard(text: string): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && typeof navigator.clipboard?.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall through to execCommand fallback (e.g. non-secure HTTP or denied permission).
+    }
+  }
+
+  if (typeof document === 'undefined' || !document.body) {
+    return false;
+  }
+
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.setAttribute('readonly', '');
+  textarea.style.position = 'fixed';
+  textarea.style.top = '-9999px';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+
+  try {
+    textarea.focus();
+    textarea.select();
+    return document.execCommand('copy');
+  } catch {
+    return false;
+  } finally {
+    textarea.remove();
+  }
+}
+
 const DefaultFallback = ({
   error,
   context,
@@ -157,16 +190,17 @@ const DefaultFallback = ({
 
   const { errorTitle, code, firstFilename } = parseErrorStack(error);
 
-  const copyErrorToClipboard = () => {
-    if (code) {
-      navigator.clipboard.writeText(code);
-      show({
-        title: t('Success'),
-        message: t('Error copied to clipboard'),
-        type: 'success',
-        duration: 3000,
-      });
+  const copyErrorToClipboard = async () => {
+    if (!code) {
+      return;
     }
+    const copied = await copyTextToClipboard(code);
+    show({
+      title: t(copied ? 'Success' : 'Error'),
+      message: copied ? t('Error copied to clipboard') : t('Failed to copy error to clipboard'),
+      type: copied ? 'success' : 'error',
+      duration: 3000,
+    });
   };
 
   useEffect(() => {

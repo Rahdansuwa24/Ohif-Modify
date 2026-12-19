@@ -2,12 +2,12 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ChatComposer } from './ChatComposer';
 import { ChatHeader } from './ChatHeader';
 import { ChatMessageList } from './ChatMessageList';
-import type { ChatMessage, ProcessStep, VismedAIChatPanelProps } from './types';
+import type { AIModelOption, ChatMessage, ProcessStep, VismedAIChatPanelProps } from './types';
 import { readActiveDicomContext, useActiveDicomContext } from './useActiveDicomContext';
-import { streamVismedAgent } from './vismedAgentClient';
+import { fetchVismedAgentModels, streamVismedAgent } from './vismedAgentClient';
 import type { AgentUpdate } from './vismedAgentClient';
 
-const AGENT_MODELS = [{ id: 'agent', provider: 'Vismed', label: 'MedGemma' }];
+const FALLBACK_MODELS: AIModelOption[] = [{ id: 'default', provider: 'Vismed', label: 'Copilot' }];
 const QUICK_PROMPTS = [
   {
     id: 'series',
@@ -82,11 +82,34 @@ export function VismedAIChatPanel({
   const liveContext = useActiveDicomContext(servicesManager);
   const context = servicesManager ? liveContext : (initialContext ?? null);
   const studyUid = context?.StudyInstanceUID;
-  const availableModels = onSendMessage && models?.length ? models : AGENT_MODELS;
+  const [remoteModels, setRemoteModels] = useState<AIModelOption[] | null>(null);
+  const availableModels =
+    onSendMessage && models?.length ? models : (remoteModels ?? FALLBACK_MODELS);
   const [selectedModelId, setSelectedModelId] = useState(availableModels[0].id);
   const [showContextCard, setShowContextCard] = useState(true);
   const [conversations, setConversations] = useState(() => new Map<string, Conversation>());
   const activeRequests = useRef(new Map<string, AbortController>());
+
+  useEffect(() => {
+    if (onSendMessage && models?.length) {
+      return;
+    }
+
+    const controller = new AbortController();
+    void fetchVismedAgentModels(controller.signal).then(result => {
+      if (!result || controller.signal.aborted) {
+        return;
+      }
+      setRemoteModels(result.models);
+      setSelectedModelId(prev =>
+        result.models.some(model => model.id === prev) ? prev : result.defaultModel
+      );
+    });
+
+    return () => {
+      controller.abort();
+    };
+  }, [models, onSendMessage]);
 
   useEffect(() => {
     const requests = activeRequests.current;
@@ -184,6 +207,7 @@ export function VismedAIChatPanel({
           await streamVismedAgent({
             message: text,
             context: currentContext,
+            modelId: selectedModelId !== 'default' ? selectedModelId : undefined,
             threadId,
             signal: controller.signal,
             onUpdate,

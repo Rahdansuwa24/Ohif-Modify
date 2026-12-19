@@ -1,7 +1,64 @@
-import type { DicomContextSummary, ProcessStepStatus } from './types';
+import type { AIModelOption, DicomContextSummary, ProcessStepStatus } from './types';
 
 const AGENT_ENDPOINT = '/agent/api/agents/agent/stream';
+const MODELS_ENDPOINT = '/agent/api/models';
 const IDLE_TIMEOUT_MS = 180_000;
+
+export interface AgentModelsResponse {
+  defaultModel: string;
+  models: AIModelOption[];
+}
+
+export async function fetchVismedAgentModels(
+  signal?: AbortSignal
+): Promise<AgentModelsResponse | null> {
+  try {
+    const response = await fetch(MODELS_ENDPOINT, {
+      method: 'GET',
+      credentials: 'include',
+      redirect: 'manual',
+      headers: { Accept: 'application/json' },
+      signal,
+    });
+    if (!response.ok || response.type === 'opaqueredirect') {
+      return null;
+    }
+
+    const contentType = response.headers.get('content-type') ?? '';
+    if (!contentType.includes('application/json')) {
+      return null;
+    }
+
+    const payload = (await response.json()) as {
+      defaultModel?: unknown;
+      models?: unknown;
+    };
+    if (!Array.isArray(payload?.models)) {
+      return null;
+    }
+
+    const models = payload.models.filter(
+      (item): item is AIModelOption =>
+        Boolean(item) &&
+        typeof item === 'object' &&
+        typeof (item as AIModelOption).id === 'string' &&
+        typeof (item as AIModelOption).label === 'string' &&
+        typeof (item as AIModelOption).provider === 'string'
+    );
+    if (models.length === 0) {
+      return null;
+    }
+
+    const defaultModel =
+      typeof payload.defaultModel === 'string' && models.some(m => m.id === payload.defaultModel)
+        ? payload.defaultModel
+        : models[0].id;
+
+    return { defaultModel, models };
+  } catch {
+    return null;
+  }
+}
 
 export type AgentUpdate =
   | { type: 'text'; text: string }
@@ -10,6 +67,7 @@ export type AgentUpdate =
 interface StreamOptions {
   message: string;
   context: DicomContextSummary;
+  modelId?: string;
   threadId: string;
   signal: AbortSignal;
   onUpdate: (update: AgentUpdate) => void;
@@ -136,6 +194,7 @@ async function readStream(
 export async function streamVismedAgent({
   message,
   context,
+  modelId,
   threadId,
   signal,
   onUpdate,
@@ -160,6 +219,7 @@ export async function streamVismedAgent({
     StudyInstanceUID: context.StudyInstanceUID,
     SeriesInstanceUID: context.SeriesInstanceUID,
     Modality: context.modality || null,
+    ...(modelId ? { modelId } : {}),
   };
 
   try {
