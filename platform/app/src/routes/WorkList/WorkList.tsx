@@ -63,7 +63,7 @@ export default function WorkList({
   // into a study and back. The hook only handles objects, hence the wrapper.
   const [previewState, updatePreviewState] = useSessionStorage({
     key: 'studyList.previewOpen',
-    defaultValue: { open: true },
+    defaultValue: { open: typeof window === 'undefined' ? true : window.innerWidth >= 768 },
     clearOnUnload: false,
   });
   const isPreviewOpen = previewState.open !== false;

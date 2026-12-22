@@ -268,3 +268,13 @@ input[type='number'] {
   user-select: none;
   opacity: 0.5;
 }
+
+.rsi-brand-text {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .rsi-brand-text {
+    display: inline;
+  }
+}

@@ -123,7 +123,11 @@ function TableContent({
       {(showColumnVisibility || title) && (
         <DataTable.Toolbar>
           <div className="absolute left-0">{toolbarLeftComponent}</div>
-          {title ? <DataTable.Title>{title}</DataTable.Title> : null}
+          {title ? (
+            <div className="hidden md:block">
+              <DataTable.Title>{title}</DataTable.Title>
+            </div>
+          ) : null}
           <div className="absolute right-0 flex items-center">
             {toolbarRightActionsComponent}
             {toolbarRightActionsComponent && <div className="bg-input mx-2 h-4 w-px" />}

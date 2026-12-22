@@ -63,28 +63,24 @@ const InvestigationalUseDialog = ({
   }
 
   return (
-    <div className="pointer-events-none fixed bottom-2 z-50 flex h-[86px] w-full justify-center">
-      <div className="bg-popover border-muted pointer-events-auto flex w-[90%] max-w-2xl items-center justify-between rounded-lg border-2 pl-[22px] pr-[22px] pt-[10px] pb-[10px] shadow-lg">
-        <div className="flex items-center gap-4">
-          <Icons.InvestigationalUse className="h-18 w-18" />
-          <div className="flex flex-col">
-            <div className="text-foreground text-[19px]">
-              OHIF Viewer is{' '}
+    <div className="pointer-events-none fixed bottom-2 z-50 flex min-h-[86px] w-full justify-center px-3 sm:px-0">
+      <div className="bg-popover border-muted pointer-events-auto flex w-full max-w-2xl flex-col gap-3 rounded-lg border-2 px-4 py-3 shadow-lg sm:w-[90%] sm:flex-row sm:items-center sm:justify-between sm:px-[22px] sm:py-[10px]">
+        <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+          <Icons.InvestigationalUse className="h-10 w-10 shrink-0 sm:h-18 sm:w-18" />
+          <div className="flex min-w-0 flex-col">
+            <div className="text-foreground text-sm sm:text-[19px]">
+              RSI Surabaya DICOM Viewer is{' '}
               <span className="text-highlight">{t('for investigational use only')}</span>
             </div>
-            <div className="text-foreground text-[13px]">
-              <span
-                className="text-primary cursor-pointer"
-                onClick={() => window.open('https://ohif.org/', '_blank')}
-              >
-                {t('Learn more about OHIF Viewer')}
-              </span>
+            <div className="text-muted-foreground text-xs sm:text-[13px]">
+              RSI Surabaya Medical Imaging Viewer
             </div>
           </div>
         </div>
         <Button
           onClick={handleConfirmAndHide}
           dataCY="confirm-and-hide-button"
+          className="shrink-0 self-end sm:self-auto"
         >
           {t('Confirm and hide')}
         </Button>

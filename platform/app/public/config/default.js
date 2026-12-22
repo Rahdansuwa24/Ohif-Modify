@@ -32,13 +32,13 @@ window.config = {
             key: 'logo',
             src: `${baseUrl}/logo-app/rsi-surabaya-logo.png`,
             alt: 'Logo RSI Surabaya',
-            className: 'h-8 w-8 rounded bg-white/95 p-0.5 object-contain',
+            className: 'h-8 w-8 shrink-0 rounded bg-white/95 p-0.5 object-contain',
           }),
           React.createElement(
             'span',
             {
               key: 'text',
-              className: 'text-foreground text-base font-bold tracking-wide whitespace-nowrap',
+              className: 'rsi-brand-text text-foreground text-base font-bold tracking-wide whitespace-nowrap',
             },
             'RSI SURABAYA'
           ),
@@ -173,9 +173,6 @@ window.config = {
   ],
   httpErrorHandler: error => {
     // This is 429 when rejected from the public idc sandbox too often.
-    console.warn(error.status);
-
-    // Could use services manager here to bring up a dialog/modal if needed.
-    console.warn('test, navigate to https://ohif.org/');
+    console.warn('DICOMweb HTTP error:', error?.status);
   },
 };
