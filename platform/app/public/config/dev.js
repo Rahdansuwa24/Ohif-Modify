@@ -76,9 +76,7 @@ window.config = {
   showLoadingIndicator: true,
   experimentalStudyBrowserSort: false,
   strictZSpacingForVolumeViewport: true,
-  // Lossy downsampling for the tests and the deploy previews. `final` reduces
-  // a volume texture to fit the `cornerstone.gpuSettingsPreset` above.
-  // config/default.js keeps final downsampling off.
+  // Lossy downsampling for 3D/MPR volumes against `cornerstone.gpuSettingsPreset` above.
   lossyDownsampling: { final: true },
   groupEnabledModesFirst: true,
   allowMultiSelectExport: false,
@@ -310,9 +308,6 @@ window.config = {
   ],
   httpErrorHandler: error => {
     // This is 429 when rejected from the public idc sandbox too often.
-    console.warn(error.status);
-
-    // Could use services manager here to bring up a dialog/modal if needed.
-    console.warn('test, navigate to https://ohif.org/');
+    console.warn('DICOMweb HTTP error:', error?.status);
   },
 };

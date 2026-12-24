@@ -49,6 +49,8 @@ window.config = {
   extensions: [],
   modes: [],
   customizationService: {
+    // Use 'low' for client PCs with weak integrated GPUs if large 3D volumes stall.
+    bootstrap: { 'cornerstone.gpuSettingsPreset': 'medium' },
     global: [
       '@ohif/extension-default.customizationModule.theme',
       '@ohif/extension-default.customizationModule.vismedAIChat',
@@ -100,8 +102,11 @@ window.config = {
   showLoadingIndicator: true,
   experimentalStudyBrowserSort: false,
   strictZSpacingForVolumeViewport: true,
-  // Off by default; can lose the WebGL context on some devices. See configurationFiles.md.
-  // lossyDownsampling: { final: true, interactive: true, interleavedLoading: true },
+  // Enables 3D/MPR volume downsampling against cornerstone.gpuSettingsPreset
+  // (`interactive` and `interleavedLoading` default to true in Cornerstone3D).
+  // Keep studyPrefetcher off so background prefetching does not contend with
+  // OHIF 3.14 progressive coarse-interleaved volume loading.
+  lossyDownsampling: { final: true },
   groupEnabledModesFirst: true,
   allowMultiSelectExport: false,
   maxNumRequests: {
@@ -185,9 +190,6 @@ window.config = {
   ],
   httpErrorHandler: error => {
     // This is 429 when rejected from the public idc sandbox too often.
-    console.warn(error.status);
-
-    // Could use services manager here to bring up a dialog/modal if needed.
-    console.warn('test, navigate to https://ohif.org/');
+    console.warn('DICOMweb HTTP error:', error?.status);
   },
 };

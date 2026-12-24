@@ -2,7 +2,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ChatComposer } from './ChatComposer';
 import { ChatHeader } from './ChatHeader';
 import { ChatMessageList } from './ChatMessageList';
-import type { AIModelOption, ChatMessage, ProcessStep, VismedAIChatPanelProps } from './types';
+import type {
+  AIModelOption,
+  ChatMessage,
+  DicomContextSummary,
+  ProcessStep,
+  VismedAIChatPanelProps,
+} from './types';
 import { readActiveDicomContext, useActiveDicomContext } from './useActiveDicomContext';
 import { fetchVismedAgentModels, streamVismedAgent } from './vismedAgentClient';
 import type { AgentUpdate } from './vismedAgentClient';
@@ -70,6 +76,47 @@ function applyAgentUpdate(message: ChatMessage, update: AgentUpdate): ChatMessag
       ? steps.map(item => (item.id === step.id ? step : item))
       : [...steps, step],
   };
+}
+
+// Module scope so React Compiler does not bail on try/catch value blocks inside the component.
+async function runCopilotRequest({
+  text,
+  context,
+  selectedModelId,
+  availableModels,
+  threadId,
+  signal,
+  onSendMessage,
+  onUpdate,
+}: {
+  text: string;
+  context: DicomContextSummary;
+  selectedModelId: string;
+  availableModels: AIModelOption[];
+  threadId: string;
+  signal: AbortSignal;
+  onSendMessage?: VismedAIChatPanelProps['onSendMessage'];
+  onUpdate: (update: AgentUpdate) => void;
+}): Promise<string | undefined> {
+  try {
+    if (onSendMessage) {
+      const model =
+        availableModels.find(item => item.id === selectedModelId) ?? availableModels[0];
+      await onSendMessage(text, model.id, context);
+    } else {
+      await streamVismedAgent({
+        message: text,
+        context,
+        modelId: selectedModelId !== 'default' ? selectedModelId : undefined,
+        threadId,
+        signal,
+        onUpdate,
+      });
+    }
+    return undefined;
+  } catch (reason) {
+    return reason instanceof Error ? reason.message : 'Vismed Copilot could not respond.';
+  }
 }
 
 export function VismedAIChatPanel({
@@ -197,51 +244,42 @@ export function VismedAIChatPanel({
     };
 
     const send = async () => {
-      let error: string | undefined;
-      try {
-        if (onSendMessage) {
-          const model =
-            availableModels.find(item => item.id === selectedModelId) ?? availableModels[0];
-          await onSendMessage(text, model.id, currentContext);
-        } else {
-          await streamVismedAgent({
-            message: text,
-            context: currentContext,
-            modelId: selectedModelId !== 'default' ? selectedModelId : undefined,
-            threadId,
-            signal: controller.signal,
-            onUpdate,
-          });
-        }
-      } catch (reason) {
-        error = reason instanceof Error ? reason.message : 'Vismed Copilot could not respond.';
-      } finally {
-        if (activeRequests.current.get(studyUid) === controller) {
-          activeRequests.current.delete(studyUid);
-          updateConversation(current => ({
-            ...current,
-            isLoading: false,
-            error,
-            messages: current.messages
-              .filter(
-                message =>
-                  message.id !== assistantMessage.id ||
-                  message.content ||
-                  message.processSteps?.length
-              )
-              .map(message => {
-                if (message.id !== assistantMessage.id || !message.processSteps) {
-                  return message;
-                }
-                return {
-                  ...message,
-                  processSteps: message.processSteps.map(step =>
-                    step.status === 'in_progress' ? { ...step, status: 'failed' } : step
-                  ),
-                };
-              }),
-          }));
-        }
+      const error = await runCopilotRequest({
+        text,
+        context: currentContext,
+        selectedModelId,
+        availableModels,
+        threadId,
+        signal: controller.signal,
+        onSendMessage,
+        onUpdate,
+      });
+
+      if (activeRequests.current.get(studyUid) === controller) {
+        activeRequests.current.delete(studyUid);
+        updateConversation(current => ({
+          ...current,
+          isLoading: false,
+          error,
+          messages: current.messages
+            .filter(
+              message =>
+                message.id !== assistantMessage.id ||
+                message.content ||
+                message.processSteps?.length
+            )
+            .map(message => {
+              if (message.id !== assistantMessage.id || !message.processSteps) {
+                return message;
+              }
+              return {
+                ...message,
+                processSteps: message.processSteps.map(step =>
+                  step.status === 'in_progress' ? { ...step, status: 'failed' } : step
+                ),
+              };
+            }),
+        }));
       }
     };
 
