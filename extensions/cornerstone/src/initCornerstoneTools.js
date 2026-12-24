@@ -58,6 +58,7 @@ import ImageOverlayViewerTool from './tools/ImageOverlayViewerTool';
 
 const FAN_GEOMETRY_ERROR_MARKER = 'Fan edges appear parallel';
 const ULTRASOUND_FAN_GUARD_FLAG = Symbol('vismedUltrasoundFanGeometryGuard');
+const MAX_FAILED_FAN_CACHE = 500;
 
 function isFanGeometryError(error) {
   return (
@@ -73,11 +74,40 @@ function patchUltrasoundPleuraBLineTool() {
     return;
   }
 
-  if (typeof proto.renderAnnotation === 'function') {
-    const originalRenderAnnotation = proto.renderAnnotation;
-    proto.renderAnnotation = function guardedRenderAnnotation(...args) {
+  const failedImageIds = new Set();
+
+  if (typeof proto.deriveFanGeometryFromViewport === 'function') {
+    const originalDerive = proto.deriveFanGeometryFromViewport;
+    proto.deriveFanGeometryFromViewport = function guardedDeriveFanGeometryFromViewport(
+      viewport,
+      ...rest
+    ) {
+      const imageId = viewport?.getCurrentImageId?.();
+      if (imageId && failedImageIds.has(imageId)) {
+        return;
+      }
       try {
-        return originalRenderAnnotation.apply(this, args);
+        return originalDerive.call(this, viewport, ...rest);
+      } catch (error) {
+        if (isFanGeometryError(error)) {
+          if (imageId) {
+            if (failedImageIds.size >= MAX_FAILED_FAN_CACHE) {
+              failedImageIds.clear();
+            }
+            failedImageIds.add(imageId);
+          }
+          return;
+        }
+        throw error;
+      }
+    };
+  }
+
+  if (typeof proto.getFanShapeGeometryParameters === 'function') {
+    const originalGetParams = proto.getFanShapeGeometryParameters;
+    proto.getFanShapeGeometryParameters = function guardedGetFanShapeGeometryParameters(...args) {
+      try {
+        return originalGetParams.apply(this, args);
       } catch (error) {
         if (isFanGeometryError(error)) {
           return false;
