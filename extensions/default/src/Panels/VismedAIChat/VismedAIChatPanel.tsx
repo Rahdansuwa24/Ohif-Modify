@@ -17,23 +17,23 @@ const FALLBACK_MODELS: AIModelOption[] = [{ id: 'default', provider: 'Vismed', l
 const QUICK_PROMPTS = [
   {
     id: 'series',
-    label: 'Series overview',
-    prompt: 'Give me a quick overview of the active DICOM series.',
+    label: 'Ringkasan seri',
+    prompt: 'Ringkas seri DICOM yang sedang aktif.',
   },
   {
     id: 'acquisition',
-    label: 'Scan parameters',
-    prompt: 'Summarize the acquisition parameters of the active series.',
+    label: 'Parameter akuisisi',
+    prompt: 'Rangkum parameter akuisisi seri aktif.',
   },
   {
     id: 'study',
-    label: 'Study summary',
-    prompt: 'Summarize the active study.',
+    label: 'Ringkasan studi',
+    prompt: 'Ringkas studi yang sedang aktif.',
   },
 ];
 const TOOL_LABELS = new Map([
   ['fetch_dicom_metadata', 'Fetch DICOM metadata'],
-  ['run_onnx_vision', 'Run ONNX image analysis'],
+  ['run_onnx_vision_inference', 'Run ONNX image analysis'],
   ['search_clinical_reference', 'Search clinical references'],
   ['search_patient_studies', 'Search patient studies'],
   ['query_study_series', 'Look up study series'],

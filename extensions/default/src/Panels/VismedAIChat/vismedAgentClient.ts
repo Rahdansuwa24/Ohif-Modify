@@ -219,6 +219,14 @@ export async function streamVismedAgent({
     StudyInstanceUID: context.StudyInstanceUID,
     SeriesInstanceUID: context.SeriesInstanceUID,
     Modality: context.modality || null,
+    seriesLabel: context.seriesLabel,
+    seriesDescription: context.seriesDescription,
+    seriesNumber: context.seriesNumber,
+    instanceCount: context.instanceCount,
+    sliceThickness: context.sliceThickness,
+    resolution: context.resolution,
+    patient: context.patient,
+    study: context.study,
     ...(modelId ? { modelId } : {}),
   };
 
