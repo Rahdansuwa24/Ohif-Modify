@@ -48,7 +48,11 @@ window.config = {
   },
   extensions: [],
   modes: [],
-  customizationService: ['@ohif/extension-default.customizationModule.theme'],
+  customizationService: {
+    // Use 'low' for client PCs with weak integrated GPUs if large 3D volumes stall.
+    bootstrap: { 'cornerstone.gpuSettingsPreset': 'medium' },
+    global: ['@ohif/extension-default.customizationModule.theme'],
+  },
 
   // --- URL-driven customizations (?customization=) ----------------------------
   // OFF by default. To allow loading customization data files from the URL, set
@@ -88,8 +92,11 @@ window.config = {
   showLoadingIndicator: true,
   experimentalStudyBrowserSort: false,
   strictZSpacingForVolumeViewport: true,
-  // Off by default; can lose the WebGL context on some devices. See configurationFiles.md.
-  // lossyDownsampling: { final: true, interactive: true, interleavedLoading: true },
+  // Enables 3D/MPR volume downsampling against cornerstone.gpuSettingsPreset
+  // (`interactive` and `interleavedLoading` default to true in Cornerstone3D).
+  // Keep studyPrefetcher off so background prefetching does not contend with
+  // OHIF 3.14 progressive coarse-interleaved volume loading.
+  lossyDownsampling: { final: true },
   groupEnabledModesFirst: true,
   allowMultiSelectExport: false,
   maxNumRequests: {

@@ -20,11 +20,15 @@ export default function init({
   serviceProvidersManager,
   appConfig,
 }: withAppTypes): void {
-  const hasThemeModule =
-    Array.isArray(appConfig.customizationService) &&
-    appConfig.customizationService.some(
-      ref => typeof ref === 'string' && ref.includes('customizationModule.theme')
-    );
+  const cs = appConfig.customizationService;
+  const globalRefs = Array.isArray(cs)
+    ? cs
+    : Array.isArray(cs?.global)
+      ? cs.global
+      : [];
+  const hasThemeModule = globalRefs.some(
+    ref => typeof ref === 'string' && ref.includes('customizationModule.theme')
+  );
 
   if (hasThemeModule) {
     serviceProvidersManager.registerProvider('activeTheme', ActiveThemeProvider);
