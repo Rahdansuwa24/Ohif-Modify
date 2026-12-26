@@ -49,8 +49,8 @@ window.config = {
   extensions: [],
   modes: [],
   customizationService: {
-    // Use 'low' for client PCs with weak integrated GPUs if large 3D volumes stall.
-    bootstrap: { 'cornerstone.gpuSettingsPreset': 'medium' },
+    // Use 'medium' for stronger GPUs if higher 3D texture quality is desired.
+    bootstrap: { 'cornerstone.gpuSettingsPreset': 'low' },
     global: [
       '@ohif/extension-default.customizationModule.theme',
       '@ohif/extension-default.customizationModule.vismedAIChat',

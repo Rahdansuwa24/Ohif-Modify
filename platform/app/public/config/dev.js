@@ -44,7 +44,7 @@ window.config = {
   modes: [],
   customizationService: {
     // A `?customization=gpu/<preset>` URL module applies after this block, so it wins.
-    bootstrap: { 'cornerstone.gpuSettingsPreset': 'medium' },
+    bootstrap: { 'cornerstone.gpuSettingsPreset': 'low' },
     global: [
       '@ohif/extension-default.customizationModule.theme',
       '@ohif/extension-default.customizationModule.vismedAIChat',
