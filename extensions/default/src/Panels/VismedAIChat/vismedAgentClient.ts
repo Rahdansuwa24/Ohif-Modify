@@ -1,7 +1,7 @@
 import type { AIModelOption, DicomContextSummary, ProcessStepStatus } from './types';
 
 const AGENT_ENDPOINT = '/agent/api/agents/agent/stream';
-const MODELS_ENDPOINT = '/agent/api/models';
+const MODELS_ENDPOINT = '/agent/custom/models';
 const IDLE_TIMEOUT_MS = 180_000;
 
 export interface AgentModelsResponse {
